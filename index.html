@@ -2747,7 +2747,7 @@
     (function () {
       "use strict";
 const SHEET_API =
-"https://script.google.com/macros/s/AKfycbxMxrI9q03gSHxgNaXV8JONgCuhHKRZMLKda_ZahueA1hLrt_RJ9Y-TD8OxGB3vRCpS/exec";
+"https://script.google.com/macros/s/AKfycbxAlAQN_dtnpPidqPN3F5_v-VDweICRzw8vMQL6zPXxuzEeEl7LlqwPjN8efhtmvs1XVA/exec";
 ;
 
 
@@ -2998,7 +2998,7 @@ const SHEET_API =
       });
 
       /* --------------------------------------------------------------------
-         5. ENQUIRY STORAGE & SUBMISSION HANDLERS (LOCAL DEMO + WHATSAPP)
+         5. ENQUIRY STORAGE & GOOGLE SHEETS SUBMISSION HANDLERS
          -------------------------------------------------------------------- */
       const STORAGE_KEY = "the_farm_co_submissions_v1";
 
@@ -3014,6 +3014,23 @@ const SHEET_API =
         const records = getRecords();
         records.unshift({ ...record, id: Date.now(), createdAt: new Date().toLocaleString("en-IN") });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      }
+
+      // Sends form payload to Google Apps Script Web App
+      async function sendToGoogleSheets(payload) {
+        if (!SHEET_API) return;
+        try {
+          await fetch(SHEET_API.trim(), {
+            method: "POST",
+            mode: "no-cors", // Required for Google Apps Script cross-origin POSTs
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.error("Google Sheets sync error:", err);
+        }
       }
 
       function sanitizePhone(phone) {
@@ -3037,7 +3054,7 @@ const SHEET_API =
       const farmerForm = document.getElementById("farmerRegistrationForm");
       const farmerFeedback = document.getElementById("farmerFeedback");
 
-      farmerForm.addEventListener("submit", (e) => {
+      farmerForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("farmerName").value.trim();
         const phone = document.getElementById("farmerPhone").value.trim();
@@ -3055,6 +3072,11 @@ const SHEET_API =
           return;
         }
 
+        const submitBtn = farmerForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+
         const record = {
           recordType: "Farmer Registration",
           name,
@@ -3065,22 +3087,12 @@ const SHEET_API =
           activities,
           photosCount: uploadedPhotoNames.length
         };
+
         saveRecord(record);
-fetch(SHEET_API, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    type: "Farmer Registration",
-    name,
-    phone,
-    location,
-    farmSize: size,
-    farmingType: type,
-    activities: activities.join(", ")
-  })
-}).catch(console.error);
+        await sendToGoogleSheets(record);
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
 
         const waMsg = encodeURIComponent(
           `Namaste Farm Co., I am registering my farm.\nFarmer: ${name}\nPhone: ${phone}\nLocation: ${location}\nSize: ${size}\nType: ${type}\nActivities: ${activities.join(", ")}`
@@ -3104,7 +3116,7 @@ fetch(SHEET_API, {
       const bookingForm = document.getElementById("bookingForm");
       const bookingFeedback = document.getElementById("bookingFeedback");
 
-      bookingForm.addEventListener("submit", (e) => {
+      bookingForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("custName").value.trim();
         const email = document.getElementById("custEmail").value.trim();
@@ -3122,6 +3134,11 @@ fetch(SHEET_API, {
           return;
         }
 
+        const submitBtn = bookingForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+
         const record = {
           recordType: "Booking Enquiry",
           name,
@@ -3133,25 +3150,12 @@ fetch(SHEET_API, {
           location,
           requirements: requirements || "None specified"
         };
-        saveRecord(record);
-fetch(SHEET_API, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    type: "Experience Booking Enquiry",
-    name,
-    email,
-    phone,
-    experience,
-    visitors,
-    date,
-    location,
-    requirements
-  })
-}).catch(console.error);
 
+        saveRecord(record);
+        await sendToGoogleSheets(record);
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
 
         const waMsg = encodeURIComponent(
           `Hello FARM CO., I submitted a booking enquiry:\nName: ${name}\nExperience: ${experience}\nVisitors: ${visitors}\nDate: ${date}\nLocation: ${location}\nPhone: ${phone}\nNotes: ${requirements || "N/A"}`
@@ -3173,7 +3177,7 @@ fetch(SHEET_API, {
       const contactForm = document.getElementById("contactForm");
       const contactFeedback = document.getElementById("contactFeedback");
 
-      contactForm.addEventListener("submit", (e) => {
+      contactForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("contactName").value.trim();
         const contact = document.getElementById("contactPhoneEmail").value.trim();
@@ -3185,35 +3189,31 @@ fetch(SHEET_API, {
           return;
         }
 
-        saveRecord({
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+
+        const record = {
           recordType: "Contact Message",
           name,
           contact,
           topic,
           message
-        });
-fetch(SHEET_API, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify({
-    type: "Contact Message",
-    name,
-    contact,
-    topic,
-    message
-  })
-}).catch(console.error);
+        };
+
+        saveRecord(record);
+        await sendToGoogleSheets(record);
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
 
         showFeedback(
           contactFeedback,
-          `<strong>Message Sent!</strong> Thank you, ${name}. Chandana V &amp; FARM CO. team will respond to <strong>${contact}</strong> shortly.`
+          `<strong>Message Sent!</strong> Thank you, ${name}. Chandana V & FARM CO. team will respond to <strong>${contact}</strong> shortly.`
         );
         contactForm.reset();
-      });
-
-      /* --------------------------------------------------------------------
+      });      /* --------------------------------------------------------------------
          6. GOOGLE MAPS REGION SWITCHER
          -------------------------------------------------------------------- */
       const mapFrame = document.getElementById("googleMapFrame");
