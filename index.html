@@ -3129,19 +3129,7 @@ fetch(SHEET_API, {
           requirements: requirements || "None specified"
         };
         saveRecord(record);
-fetch(SHEET_API, {
-  method: "POST",
-  body: JSON.stringify({
-    type: "Booking",
-    name,
-    email,
-    phone,
-    visitors,
-    date,
-    location,
-    requirements
-  })
-});
+
 
         const waMsg = encodeURIComponent(
           `Hello FARM CO., I submitted a booking enquiry:\nName: ${name}\nExperience: ${experience}\nVisitors: ${visitors}\nDate: ${date}\nLocation: ${location}\nPhone: ${phone}\nNotes: ${requirements || "N/A"}`
@@ -3175,16 +3163,7 @@ fetch(SHEET_API, {
           return;
         }
 
-        saveRecord({fetch(SHEET_API, {
-  method: "POST",
-  body: JSON.stringify({
-    type: "Contact",
-    name,
-    contact,
-    topic,
-    message
-  })
-});
+        saveRecord({
           recordType: "Contact Message",
           name,
           contact,
