@@ -2747,7 +2747,7 @@
     (function () {
       "use strict";
 const SHEET_API =
-"https://script.google.com/macros/s/AKfycbyFvHc0h_A6kuQjz3jtjBhKKFraQaKtVwlNgxsgEl596Y_iUTyGVridETS6DvQPddo49w/exec";
+"https://script.google.com/macros/s/AKfycbxMxrI9q03gSHxgNaXV8JONgCuhHKRZMLKda_ZahueA1hLrt_RJ9Y-TD8OxGB3vRCpS/exec";
 ;
 
 
@@ -3068,15 +3068,19 @@ const SHEET_API =
         saveRecord(record);
 fetch(SHEET_API, {
   method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
   body: JSON.stringify({
     type: "Farmer Registration",
     name,
     phone,
     location,
     farmSize: size,
-    farmingType: type
+    farmingType: type,
+    activities: activities.join(", ")
   })
-});
+}).catch(console.error);
 
         const waMsg = encodeURIComponent(
           `Namaste Farm Co., I am registering my farm.\nFarmer: ${name}\nPhone: ${phone}\nLocation: ${location}\nSize: ${size}\nType: ${type}\nActivities: ${activities.join(", ")}`
@@ -3130,6 +3134,23 @@ fetch(SHEET_API, {
           requirements: requirements || "None specified"
         };
         saveRecord(record);
+fetch(SHEET_API, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    type: "Experience Booking Enquiry",
+    name,
+    email,
+    phone,
+    experience,
+    visitors,
+    date,
+    location,
+    requirements
+  })
+}).catch(console.error);
 
 
         const waMsg = encodeURIComponent(
@@ -3171,6 +3192,19 @@ fetch(SHEET_API, {
           topic,
           message
         });
+fetch(SHEET_API, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    type: "Contact Message",
+    name,
+    contact,
+    topic,
+    message
+  })
+}).catch(console.error);
 
         showFeedback(
           contactFeedback,
