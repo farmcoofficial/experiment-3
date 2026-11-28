@@ -2746,6 +2746,9 @@
   <script>
     (function () {
       "use strict";
+const SHEET_API =
+" https://script.google.com/macros/s/AKfycbwR-ecuGF_9IlNIWgPnT_MbTGVzOlpK8IADemP8ler-sGHI15h5pXApdn8w9XwIUqDl-g/exec";
+
 
       /* --------------------------------------------------------------------
          1. CONFIG & EASY-TO-UPDATE EXPERIENCE LISTINGS
@@ -3062,6 +3065,17 @@
           photosCount: uploadedPhotoNames.length
         };
         saveRecord(record);
+fetch(SHEET_API, {
+  method: "POST",
+  body: JSON.stringify({
+    type: "Farmer Registration",
+    name,
+    phone,
+    location,
+    farmSize: size,
+    farmingType: type
+  })
+});
 
         const waMsg = encodeURIComponent(
           `Namaste Farm Co., I am registering my farm.\nFarmer: ${name}\nPhone: ${phone}\nLocation: ${location}\nSize: ${size}\nType: ${type}\nActivities: ${activities.join(", ")}`
@@ -3115,6 +3129,19 @@
           requirements: requirements || "None specified"
         };
         saveRecord(record);
+fetch(SHEET_API, {
+  method: "POST",
+  body: JSON.stringify({
+    type: "Booking",
+    name,
+    email,
+    phone,
+    visitors,
+    date,
+    location,
+    requirements
+  })
+});
 
         const waMsg = encodeURIComponent(
           `Hello FARM CO., I submitted a booking enquiry:\nName: ${name}\nExperience: ${experience}\nVisitors: ${visitors}\nDate: ${date}\nLocation: ${location}\nPhone: ${phone}\nNotes: ${requirements || "N/A"}`
@@ -3148,7 +3175,16 @@
           return;
         }
 
-        saveRecord({
+        saveRecord({fetch(SHEET_API, {
+  method: "POST",
+  body: JSON.stringify({
+    type: "Contact",
+    name,
+    contact,
+    topic,
+    message
+  })
+});
           recordType: "Contact Message",
           name,
           contact,
